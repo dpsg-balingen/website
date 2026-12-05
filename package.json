@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "Website der DPSG Balingen – Stamm Heilig Geist",
   "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "eleventy --serve",
     "build": "eleventy",
@@ -10,11 +13,11 @@
     "test": "node --test"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.0.0"
+    "@11ty/eleventy": "^3.1.8"
   },
   "dependencies": {
-    "@11ty/eleventy-img": "^6.0.4",
-    "js-yaml": "^4.3.0",
-    "node-ical": "^0.20.1"
+    "@11ty/eleventy-img": "^7.1.1",
+    "js-yaml": "^5.5.0",
+    "node-ical": "^0.27.7"
   }
 }

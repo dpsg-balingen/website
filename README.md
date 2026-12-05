@@ -11,7 +11,8 @@ geholt – bei jedem Build und zusätzlich **jede Nacht automatisch**.
 
 ## 🚀 Schnellstart (lokal ansehen)
 
-Voraussetzung: [Node.js](https://nodejs.org) (Version 18 oder neuer).
+Voraussetzung: [Node.js](https://nodejs.org), Version 24 oder neuer, am besten
+die aktuelle LTS 26 (steht in `.nvmrc`, `nvm use` wählt sie aus).
 
 ```bash
 npm install       # einmalig, installiert die Werkzeuge
