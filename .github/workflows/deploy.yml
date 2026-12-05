@@ -26,9 +26,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
+          cache: npm
       - name: Abhängigkeiten installieren
-        run: npm install
+        run: npm ci
+      - name: Tests
+        run: npm test
       - name: Seite bauen
         run: npm run build
       - name: Konfiguration für Pages
