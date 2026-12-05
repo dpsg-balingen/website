@@ -1,7 +1,10 @@
 const yaml = require("js-yaml");
 const fs = require("fs");
 const path = require("path");
-const Image = require("@11ty/eleventy-img");
+// eleventy-img ist seit Version 7 ein ES-Modul. Per require geladen kommt das
+// Modul als Ganzes zurück, die bekannte Funktion (mit statsSync, generateHTML)
+// steckt im Default-Export.
+const Image = require("@11ty/eleventy-img").default;
 
 const FOTO_DIR = "src/assets/img/eindruecke";
 
@@ -245,9 +248,11 @@ module.exports = function (eleventyConfig) {
   // Erwartet den Dateinamen ohne Endung, so wie er in bilder.yaml steht.
   //
   // Bewusst synchron: ein async-Shortcode liefert innerhalb von
-  // {% include %} in einem Layout keine Ausgabe. statsSync rechnet die
-  // Dateinamen sofort aus, das eigentliche Verkleinern läuft daneben und
-  // wird unten bei "eleventy.after" abgewartet.
+  // {% include %} in einem Layout keine Ausgabe. Die Maße und Dateinamen
+  // aller Fotos holt deshalb "eleventy.before" vorab (statsOnly, ab
+  // eleventy-img 7 nur noch asynchron); der Shortcode liest sie nur nach.
+  // Das eigentliche Verkleinern läuft daneben und wird unten bei
+  // "eleventy.after" abgewartet.
   const IMG_OPTS = {
     widths: [480, 960, 1600],
     formats: ["webp", "jpeg"],
@@ -257,6 +262,17 @@ module.exports = function (eleventyConfig) {
       `${path.basename(s, path.extname(s))}-${width}.${format}`,
   };
   const offeneBilder = [];
+  const bildDaten = new Map(); // Pfad -> Metadaten
+
+  eleventyConfig.on("eleventy.before", async () => {
+    const fotos = fs.readdirSync(FOTO_DIR).filter((f) => /\.jpe?g$/i.test(f));
+    await Promise.all(
+      fotos.map(async (f) => {
+        const src = path.join(FOTO_DIR, f);
+        bildDaten.set(src, await Image(src, { ...IMG_OPTS, statsOnly: true }));
+      }),
+    );
+  });
 
   eleventyConfig.addShortcode("foto", function (name, sizes, eager) {
     if (!name) return "";
@@ -268,7 +284,7 @@ module.exports = function (eleventyConfig) {
       return "";
     }
     offeneBilder.push(Image(src, IMG_OPTS));
-    const metadata = Image.statsSync(src, IMG_OPTS);
+    const metadata = bildDaten.get(src);
     return Image.generateHTML(metadata, {
       // Die Bilder liegen hinter Text, der dasselbe aussagt -> dekorativ.
       alt: "",
